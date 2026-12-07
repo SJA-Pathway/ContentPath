@@ -8,6 +8,15 @@ test("renders headings with ids and a table of contents", () => {
   assert.deepEqual(toc.map((t) => t.id), ["title", "set-it-up"]);
 });
 
+test("makes duplicate and non-ASCII heading ids unique and stable", () => {
+  const { html, toc } = render("# 반복 제목\n\n## 반복 제목\n\n### 반복 제목\n\n## !!!");
+  assert.match(html, /<h1 id="반복-제목">반복 제목<\/h1>/);
+  assert.match(html, /<h2 id="반복-제목-1">반복 제목<\/h2>/);
+  assert.match(html, /<h3 id="반복-제목-2">반복 제목<\/h3>/);
+  assert.match(html, /<h2 id="section">!!!<\/h2>/);
+  assert.deepEqual(toc.map((t) => t.id), ["반복-제목", "반복-제목-1", "반복-제목-2", "section"]);
+});
+
 test("escapes HTML and blocks javascript: links", () => {
   const { html } = render('<script>alert(1)</script> [x](javascript:alert(1))');
   assert.ok(!html.includes("<script>"));
