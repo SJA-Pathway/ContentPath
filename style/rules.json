@@ -1,0 +1,51 @@
+{
+  "$description": "Style guide rules for lib/lint.js. Each group has a category, a message and either a replace map (phrase -> suggestion) or a words list. Matching is case-insensitive and whole-word.",
+  "wordy": {
+    "message": "Wordy phrase. Say it in fewer words.",
+    "replace": {
+      "due to the fact that": "because",
+      "for the purpose of": "for",
+      "in the event that": "if",
+      "has the ability to": "can",
+      "a large number of": "many",
+      "with regard to": "about",
+      "prior to": "before",
+      "make use of": "use",
+      "is able to": "can",
+      "in spite of the fact that": "although"
+    }
+  },
+  "plain": {
+    "message": "Plain-language alternative available.",
+    "replace": {
+      "utilize": "use",
+      "utilise": "use",
+      "leverage": "use",
+      "facilitate": "help",
+      "commence": "start",
+      "terminate": "end",
+      "endeavour": "try",
+      "approximately": "about",
+      "subsequently": "later"
+    }
+  },
+  "weasel": {
+    "message": "Weasel or filler word. Cut it or be specific.",
+    "words": ["simply", "just", "basically", "obviously", "clearly", "very", "really", "quite", "actually", "easily"]
+  },
+  "inclusive": {
+    "message": "Consider a more inclusive term.",
+    "replace": {
+      "blacklist": "blocklist",
+      "master branch": "main branch",
+      "slave": "replica",
+      "dummy value": "placeholder value",
+      "manpower": "staff",
+      "crazy": "surprising"
+    }
+  },
+  "links": {
+    "message": "Link text should say where the link goes.",
+    "replace": { "click here": "a descriptive link, such as 'read the setup guide'", "read more": "the page title" }
+  }
+}
