@@ -1,0 +1,942 @@
+{
+  "_comment": "Source of truth for the task board on contentpath.sjapathway.com. track is 'content', 'web', 'ai' or 'design'. To claim a task, open an issue titled with its id. Update status in the same PR that ships the work.",
+  "features": [
+    {
+      "id": "templates",
+      "track": "content",
+      "name": "Doc templates",
+      "module": "templates/",
+      "summary": "Fills README, ADR, runbook, API reference, release notes and blog post templates from simple {{placeholder}} values."
+    },
+    {
+      "id": "blog",
+      "track": "ai",
+      "name": "Blog post generator",
+      "module": "lib/outline.js",
+      "summary": "Turns a topic, audience and key points into a structured outline that a human editor turns into a post."
+    },
+    {
+      "id": "kb",
+      "track": "web",
+      "name": "Knowledge base",
+      "module": "lib/kb.js",
+      "summary": "Parses front matter from Markdown help articles, tracks their version and builds a simple keyword search index."
+    },
+    {
+      "id": "style",
+      "track": "content",
+      "name": "Style guide toolkit",
+      "module": "lib/lint.js",
+      "summary": "Lints prose for terminology, wordy phrases, weasel words, passive voice and inclusive language, and scores readability."
+    },
+    {
+      "id": "platform",
+      "track": "web",
+      "name": "Site & tooling",
+      "module": "site/public/js/app.js",
+      "summary": "The live site, safe Markdown renderer, local verify scripts and the task board you are reading now."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "CON-001",
+      "title": "Add a CONTRIBUTING.md template",
+      "body": "Many projects that use our README template also need a contributing guide. Add templates/contributing.md with {{placeholders}} for project name, setup command, branch naming and review process, following the structure of templates/readme.md.\n\n**Acceptance criteria**\n- templates/contributing.md exists with at least six clearly named placeholders\n- Sections cover setup, branching, commit style, tests and code review\n- The template appears in the Doc templates tab of the live demo\n- A test in test/template.test.mjs fills it and finds no unfilled placeholders",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-002",
+      "title": "Add a CHANGELOG template in Keep a Changelog format",
+      "body": "Release notes describe one release, but projects also need a running changelog. Add templates/changelog.md using the Added / Changed / Fixed / Removed headings so teams have a consistent history file.\n\n**Acceptance criteria**\n- templates/changelog.md uses Unreleased plus one example version section\n- Placeholders cover version, date and repository URL\n- A short comment at the top explains when to use it instead of release-notes.md\n- The template is selectable in the site demo",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-003",
+      "title": "Add an incident postmortem template",
+      "body": "Runbooks cover what to do during an incident; a postmortem covers what we learned afterwards. Add templates/postmortem.md with a blameless structure: summary, impact, timeline, root cause, what went well and follow-up actions.\n\n**Acceptance criteria**\n- templates/postmortem.md exists with a blameless-language note at the top\n- Timeline section uses a table with time, event and owner columns\n- Follow-up actions include owner and due-date placeholders\n- Filled example uses only fictional services and people",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-004",
+      "title": "Add field hints as comments to runbook.md",
+      "body": "Writers filling templates/runbook.md often guess what a placeholder expects. Add an HTML comment next to each placeholder describing the expected content and an example, and teach lib/template.js to strip these comments from the filled output.\n\n**Acceptance criteria**\n- Every placeholder in templates/runbook.md has a hint comment\n- lib/template.js removes template hint comments when filling\n- Hints never appear in the demo output\n- A test covers comment stripping",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-005",
+      "title": "Add a 'when to use this template' header to every template",
+      "body": "New contributors are not sure whether they need an ADR, a design doc or a runbook, and the picker only shows a five-word description from templates/index.json. Add a one-paragraph front matter field `use_when` to each file in templates/ and show it under the template picker in the demo.\n\n**Acceptance criteria**\n- Every template has a `use_when` field of one or two sentences\n- The demo shows the description for the selected template\n- Descriptions are written in plain language, under 40 words each\n- lib/template.js ignores the field when rendering the body",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-006",
+      "title": "Add a design doc (RFC) template",
+      "body": "Larger changes need a written proposal before code. Add templates/design-doc.md covering context, goals and non-goals, proposed design, alternatives considered, risks, rollout and open questions.\n\n**Acceptance criteria**\n- templates/design-doc.md includes all listed sections with guidance text\n- Goals and non-goals are separate bulleted lists\n- An alternatives table compares at least two options\n- An example fill lives in examples/design-doc.md with fictional content",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-007",
+      "title": "Add a new-hire onboarding guide template",
+      "body": "Teams use ContentPath to write internal docs as well as public ones. Add templates/onboarding.md for a first-week guide: accounts to request, people to meet, first tasks and where to ask for help.\n\n**Acceptance criteria**\n- Template has day-by-day sections for week one\n- Placeholders for team name, tools and contact channel\n- Includes a checklist the new hire can tick off\n- Uses inclusive, second-person language that passes lib/lint.js",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-008",
+      "title": "Report unknown and missing placeholders in lib/template.js",
+      "body": "Today a typo like {{projct}} silently stays in the output. Add a validate() function to lib/template.js that lists placeholders found in the template but not supplied, and values supplied but never used.\n\n**Acceptance criteria**\n- validate(template, values) returns { missing, unused }\n- The demo warns in plain language when a placeholder is left empty\n- scripts/verify.mjs fails if any template contains malformed braces\n- Unit tests cover typos, duplicates and nested braces",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-009",
+      "title": "Support conditional sections in templates",
+      "body": "Some sections only make sense sometimes, such as 'Authentication' in an API reference for a public API. Add {{#if field}}...{{/if}} blocks to lib/template.js so a section disappears when its value is empty.\n\n**Acceptance criteria**\n- {{#if}} blocks render only when the field is truthy\n- Nested conditionals work one level deep\n- Unclosed blocks throw a clear error naming the line\n- Tests cover true, false and missing values",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-010",
+      "title": "Support repeated list sections in templates",
+      "body": "Endpoints, environment variables and release items are lists. Add {{#each items}}...{{/each}} to lib/template.js so templates can repeat a block for every entry in an array.\n\n**Acceptance criteria**\n- {{#each}} repeats the block with {{this.field}} access\n- Empty arrays render nothing and leave no stray blank lines\n- api-reference.md uses it for endpoints\n- Tests cover arrays of strings and of objects",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-011",
+      "title": "Add a filled worked example for every template",
+      "body": "A blank template is hard to judge without seeing it used well. Add examples/<template>.md for each template, filled for the same fictional product so readers can compare them side by side.\n\n**Acceptance criteria**\n- One example per file in templates/, all about the same fictional product\n- Examples pass lib/lint.js with no errors\n- Each example scores Flesch reading ease of 50 or higher where it is prose\n- README links to the examples folder",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-012",
+      "title": "Print stylesheet for filled templates",
+      "body": "Runbooks and onboarding guides often get printed or saved as PDF. Add a print stylesheet so the demo's rendered output prints cleanly on A4 and Letter without the site chrome.\n\n**Acceptance criteria**\n- @media print hides navigation, demo controls and the task board\n- Headings never sit alone at the bottom of a page\n- Code blocks wrap instead of being cut off\n- Checked in light and dark mode, printing always uses light colours",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-013",
+      "title": "Download the filled template as a Markdown file",
+      "body": "Writers currently copy the output by hand. Add a Download button to the Doc templates tab that saves the filled template as a .md file named after the template and project.\n\n**Acceptance criteria**\n- Download produces a valid .md file with the filled content\n- File name is slugified, for example payments-api-runbook.md\n- Button is keyboard accessible with a visible focus state\n- Works offline with no network requests",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-014",
+      "title": "AI-suggested placeholder values from a project description",
+      "body": "Filling twenty placeholders by hand is slow. Using the provider interface in lib/ai/, let a writer paste a short project description and get suggested values for each placeholder, which they accept, edit or reject one by one.\n\n**Acceptance criteria**\n- Suggestions appear per field with Accept, Edit and Reject controls\n- Nothing is written into the template until the writer accepts it\n- Works with the mock provider in tests; real providers read env var names only, no keys in the repo\n- The prompt lives in prompts/fill-template.md and is covered by a snapshot test",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-015",
+      "title": "Template registry with field metadata",
+      "body": "The demo builds its form by guessing labels from placeholder names and reading defaults from templates/index.json, so it cannot know field types, required fields or examples. Add front matter to every template describing its fields (name, label, type, required, example) and generate the demo form from it automatically.\n\n**Acceptance criteria**\n- Each template declares its fields in front matter\n- The site builds its form from that metadata with no per-template code\n- Required fields are marked and validated before filling\n- scripts/verify.mjs checks that metadata matches the placeholders in the body",
+      "level": "advanced",
+      "track": "web",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-016",
+      "title": "Localised template structure",
+      "body": "Contributors want templates in other languages. Design a templates/i18n/<lang>/ layout with fallback to English, and translate the README and runbook templates into one language as the first example.\n\n**Acceptance criteria**\n- Folder layout and fallback rules are documented in docs/templates.md\n- lib/template.js loads a template by name and language with English fallback\n- One complete translation of two templates, reviewed by a fluent speaker\n- The demo has a language selector that only lists available languages",
+      "level": "advanced",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-017",
+      "title": "Add error codes and pagination to the API reference template",
+      "body": "templates/api-reference.md covers endpoints but not the questions developers ask first: what errors mean and how to page through results. Add both sections with guidance text.\n\n**Acceptance criteria**\n- Error table with code, meaning and what to do\n- Pagination section explains cursor and limit placeholders\n- Rate limit section with placeholder values\n- The worked example shows all three sections filled",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-018",
+      "title": "Add breaking changes and upgrade steps to release notes",
+      "body": "Readers of release notes most need to know what will break. Add 'Breaking changes' and 'Upgrade steps' sections near the top of templates/release-notes.md.\n\n**Acceptance criteria**\n- Both sections appear before the list of new features\n- Upgrade steps use a numbered list placeholder\n- The sections are wrapped so they can be removed when empty\n- The demo sample shows a fictional breaking change",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-019",
+      "title": "Draft release notes from commit messages",
+      "body": "Writing release notes from a list of commits is tedious. Add a tool that takes pasted commit messages, groups them (features, fixes, breaking changes) with simple rules, then asks the AI provider to draft reader-friendly notes for the editor to review.\n\n**Acceptance criteria**\n- Rule-based grouping works with no AI provider configured\n- AI drafting is optional and goes through lib/ai/provider.js\n- Every drafted line links back to the commits it came from\n- Editor must approve the draft before it can be copied",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-020",
+      "title": "Visual template picker with preview cards",
+      "body": "The template dropdown hides what each template looks like. Replace it with cards showing the template name, a one-line use case and a small skeleton preview of its structure.\n\n**Acceptance criteria**\n- Cards are generated from the templates list, not hard-coded\n- Selected state is clear in light and dark mode\n- Cards are at least 44px tall tap targets and work with arrow keys\n- Layout has no horizontal scroll at 390px",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "templates",
+      "status": "open"
+    },
+    {
+      "id": "CON-021",
+      "title": "Add three more fictional sample briefs for the outline generator",
+      "body": "lib/outline.js ships with one sample brief. Add three more varied briefs (a tutorial, an opinion piece and a product announcement) for a fictional company so contributors can see how the outline changes.\n\n**Acceptance criteria**\n- Three briefs in examples/briefs/ as JSON with topic, audience and key points\n- All names and companies are clearly fictional\n- The demo lets you switch between samples\n- Each brief produces a distinct outline structure",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-022",
+      "title": "Edge-case tests for lib/outline.js",
+      "body": "The outline generator has happy-path tests only. Add tests for empty key points, very long topics, duplicate points and non-English characters.\n\n**Acceptance criteria**\n- New cases in test/outline.test.mjs\n- Empty key points produce a sensible default outline, not an error\n- Duplicate points are merged\n- All tests pass with node --test",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-023",
+      "title": "Word budgets per section from a target length",
+      "body": "Writers usually have a target length. Let lib/outline.js take a target word count and split it across sections, giving the introduction and conclusion smaller shares.\n\n**Acceptance criteria**\n- outline({ ..., targetWords }) adds a words field to each section\n- Budgets add up to the target within 5 percent\n- Defaults apply when no target is given\n- The demo shows budgets next to each heading",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-024",
+      "title": "SEO and call-to-action guidance in the blog post template",
+      "body": "templates/blog-post.md covers structure but not discoverability. Add guidance for title length, meta description, one primary keyword, internal links and a closing call to action.\n\n**Acceptance criteria**\n- Front matter placeholders for title, description and keyword\n- Guidance comments with recommended lengths\n- Closing section with a call-to-action placeholder\n- The worked example follows every guideline",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-025",
+      "title": "Pluggable AI provider interface",
+      "body": "AI features must not depend on any one vendor. Add lib/ai/provider.js with a small interface (generate, embed) that picks an implementation from the CONTENT_AI_PROVIDER env var, plus a deterministic mock provider used in tests and on the live demo.\n\n**Acceptance criteria**\n- Interface documented with JSDoc\n- Mock provider returns stable output for tests\n- Env var names are listed in .env.example with no values\n- No API keys or provider SDKs are required to run tests",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-026",
+      "title": "Draft from outline with paragraph-level accept and reject",
+      "body": "The blog generator should keep a human editor in charge. Turn an outline into a draft one section at a time, and let the editor accept, edit, reject or regenerate each paragraph before it joins the post.\n\n**Acceptance criteria**\n- Each generated paragraph has Accept, Edit, Reject and Regenerate controls\n- Only accepted or edited paragraphs appear in the final Markdown\n- The editor can see which paragraphs are still unreviewed\n- Works end to end with the mock provider",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-027",
+      "title": "Evaluation harness for generated drafts",
+      "body": "We need a repeatable way to judge whether prompt changes make drafts better or worse. Build scripts/eval-drafts.mjs that runs a golden set of briefs and scores each draft on readability, lint hits and outline coverage.\n\n**Acceptance criteria**\n- Golden set of at least eight fictional briefs in eval/\n- Report includes Flesch score, lint error count and percentage of outline points covered\n- Results are written as JSON and a short Markdown summary\n- Runs locally with the mock provider in under ten seconds",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-028",
+      "title": "Meta description generator",
+      "body": "Every post needs a meta description under about 155 characters. Generate three candidate descriptions from the post body, show their character counts and let the writer pick and edit one.\n\n**Acceptance criteria**\n- Three candidates, each 120 to 155 characters\n- Character counter updates while editing\n- Rule-based fallback (first strong sentence, trimmed) when no provider is set\n- Chosen description is written to front matter",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-029",
+      "title": "Headline alternatives ranked by clarity",
+      "body": "Writers often settle on the first headline. Suggest five alternatives and rank them by length, readability and whether they contain the primary keyword.\n\n**Acceptance criteria**\n- Five alternatives with a short reason for each ranking\n- Ranking logic is deterministic and unit tested\n- Headlines over 70 characters are flagged\n- Writer can pin their favourite to the outline",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-030",
+      "title": "Tone rewrite suggestions with a visible diff",
+      "body": "Editors want to try a friendlier or more concise version of a paragraph without losing the original. Add tone presets (formal, friendly, concise) that suggest a rewrite and show a word-level diff against the original.\n\n**Acceptance criteria**\n- Rewrite is a suggestion; the original stays until accepted\n- Word-level diff highlights insertions and deletions accessibly, not only by colour\n- Readability score before and after is shown\n- Prompts live in prompts/tone-*.md",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-031",
+      "title": "Flag claims that need a source",
+      "body": "Generated drafts can state numbers and dates confidently and wrongly. Highlight sentences that contain statistics, dates, superlatives or named studies, and ask the editor to attach a source or remove them.\n\n**Acceptance criteria**\n- Rule-based detector for numbers, percentages, years and superlatives\n- Optional AI pass adds a reason for each flag\n- A post cannot be marked ready while flags are unresolved\n- Tests use a fixture with known claims",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-032",
+      "title": "Versioned prompt files with snapshot tests",
+      "body": "Prompts buried in code are hard to review. Move every prompt into prompts/*.md with a version line in front matter and add snapshot tests so prompt changes show up clearly in PRs.\n\n**Acceptance criteria**\n- All prompts load from prompts/\n- Each prompt file has version and purpose fields\n- Snapshot tests fail when a prompt changes without a version bump\n- docs/prompts.md explains how to propose a change",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-033",
+      "title": "Stream draft output in the demo with a cancel button",
+      "body": "Long drafts feel frozen when they appear all at once. Stream sections into the demo as they are produced, with a skeleton for pending sections and a Cancel button.\n\n**Acceptance criteria**\n- Pending sections show a skeleton, not a spinner\n- Cancel stops generation and keeps what was already accepted\n- Screen readers get a polite live-region update per finished section\n- Works with the mock provider's simulated stream",
+      "level": "advanced",
+      "track": "web",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-034",
+      "title": "CLI command: contentpath outline",
+      "body": "Writers who live in the terminal should not need the website. Add a bin/contentpath.mjs with an `outline` command that reads a brief JSON file and prints the outline as Markdown.\n\n**Acceptance criteria**\n- `npx contentpath outline brief.json` prints Markdown\n- --words sets the target length\n- Clear errors for missing or invalid files\n- Covered by a test that runs the CLI as a child process",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-035",
+      "title": "Document the human-in-the-loop policy",
+      "body": "Contributors need to know the rules for AI-assisted writing in this project. Write docs/blog-generator.md explaining that drafts are suggestions, an editor approves every paragraph, and sources must be checked.\n\n**Acceptance criteria**\n- docs/blog-generator.md covers purpose, workflow and limits\n- Explains what the mock provider is and how to configure a real one by env var name\n- Plain language, passes lib/lint.js\n- Linked from the README",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-036",
+      "title": "Token budget and dry-run mode for drafts",
+      "body": "Running a real provider costs money. Estimate tokens before each request, enforce a per-draft budget from an env var and add a --dry-run flag that prints the prompts without sending them.\n\n**Acceptance criteria**\n- Token estimate shown before generation\n- CONTENT_AI_MAX_TOKENS caps a single draft\n- --dry-run prints prompts and exits with no network calls\n- Budget logic is unit tested",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-037",
+      "title": "AI-assistance disclosure and editor sign-off fields",
+      "body": "Readers deserve to know when a draft had AI help. Add `ai_assisted` and `edited_by` front matter fields, an editable disclosure line, and make scripts/verify.mjs fail if an AI-assisted post has no editor.\n\n**Acceptance criteria**\n- Front matter fields documented in templates/blog-post.md\n- Disclosure text is editable, with a sensible default\n- verify.mjs check with a clear error message\n- Example post uses a fictional editor name",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-038",
+      "title": "Draft only from pasted source notes, with citations",
+      "body": "Grounding drafts in the writer's own notes reduces invented facts. Let the writer paste source notes, then generate a draft where every paragraph lists which notes it used.\n\n**Acceptance criteria**\n- Each paragraph shows the note numbers it relies on\n- Paragraphs with no supporting note are flagged\n- The editor can open a note from its citation\n- Evaluation harness reports citation coverage",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-039",
+      "title": "Style the outline output in the demo",
+      "body": "The outline currently renders as a plain list. Show numbered sections with heading, purpose line and word budget in a clean card layout.\n\n**Acceptance criteria**\n- Section numbers use the display font\n- Word budgets align in a column on desktop and stack on phones\n- Readable in light and dark mode\n- Entry animation respects prefers-reduced-motion",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-040",
+      "title": "Social snippets from a finished post",
+      "body": "Every post gets shared. Generate a short and a long social snippet from an approved post, keeping a link placeholder and staying within common length limits.\n\n**Acceptance criteria**\n- Short snippet under 200 characters, long under 600\n- Snippets never invent facts not in the post\n- Rule-based fallback uses the summary and first heading\n- Copy buttons for each snippet",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "blog",
+      "status": "open"
+    },
+    {
+      "id": "CON-041",
+      "title": "Sample KB article: resetting your password",
+      "body": "kb/articles/ needs more realistic examples. Write a help article for the fictional product explaining how to reset a password, including what to do if the email never arrives.\n\n**Acceptance criteria**\n- kb/articles/reset-password.md with complete front matter\n- Numbered steps, each starting with a verb\n- A 'Still stuck?' section pointing to support\n- Passes lib/lint.js and scores 60+ on Flesch reading ease",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-042",
+      "title": "Sample KB article: billing questions",
+      "body": "Billing is the most common help-centre topic. Write a FAQ-style article for the fictional product covering invoices, refunds, changing plans and failed payments.\n\n**Acceptance criteria**\n- kb/articles/billing-faq.md with at least five questions\n- Each answer under 80 words\n- Tags include billing and account\n- Appears in the KB search results in tests",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-043",
+      "title": "Front matter parser tests for quotes and lists",
+      "body": "The front matter parser in lib/kb.js handles simple values. Add tests for quoted strings containing colons, inline lists and multi-line lists, and fix any failures.\n\n**Acceptance criteria**\n- Tests in test/kb.test.mjs for each case\n- Colons inside quotes do not split values\n- Both [a, b] and dash lists parse to arrays\n- Malformed front matter gives an error with the file name",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-044",
+      "title": "Stemming and stop words in KB search",
+      "body": "Searching 'billing' does not find 'bills'. Add a light English stemmer and a stop-word list to the search index in lib/kb.js.\n\n**Acceptance criteria**\n- 'reset passwords' matches 'resetting your password'\n- Stop words do not affect ranking\n- Index size growth stays under 20 percent\n- Tests cover ranking order for five queries",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-045",
+      "title": "Filter KB articles by product version",
+      "body": "Articles carry a version field but readers cannot use it. Add a version selector that shows articles that apply to the chosen version and marks older ones.\n\n**Acceptance criteria**\n- kb.search() accepts a version option\n- Articles list `applies_to` versions in front matter\n- Outdated articles show a notice\n- Tests cover range and exact version matches",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-046",
+      "title": "Docusaurus preset for the knowledge base",
+      "body": "The README promises a Docusaurus-based help centre. Create packages/docusaurus-kb with a preset that reads kb/articles, maps front matter to sidebars and exposes the search index.\n\n**Acceptance criteria**\n- A sample Docusaurus site in examples/docusaurus builds locally\n- Sidebar categories come from article tags\n- Version field maps to Docusaurus versions or a badge\n- Setup steps in docs/docusaurus.md work from a clean clone",
+      "level": "advanced",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-047",
+      "title": "Semantic KB search with embeddings",
+      "body": "Keyword search misses questions phrased differently from the article. Precompute embeddings for each article section with the provider interface, store them as JSON, and blend semantic and keyword scores at query time.\n\n**Acceptance criteria**\n- scripts/build-embeddings.mjs writes kb/index.embeddings.json\n- Search falls back to keyword-only when no embeddings exist\n- Evaluation set of 20 fictional questions shows improved top-3 hit rate\n- No keys in the repo; provider read from env var names",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-048",
+      "title": "Generate FAQ entries from KB articles",
+      "body": "Help centres need FAQ pages that stay in sync with articles. Suggest question-and-answer pairs from each article and put them into a review queue an editor clears.\n\n**Acceptance criteria**\n- Suggestions link to the article section they came from\n- Editor can approve, edit or discard each pair\n- Approved pairs are written to kb/faq.json\n- Mock provider output is used in tests",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-049",
+      "title": "TL;DR summaries for long articles",
+      "body": "Long articles benefit from a short summary at the top. Generate a two-sentence summary for articles over 400 words, cache it in front matter with a content hash, and require editor approval.\n\n**Acceptance criteria**\n- Summaries regenerate only when the content hash changes\n- Unapproved summaries never render on the site\n- verify.mjs reports articles with stale summaries\n- Summary length is capped at 50 words",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-050",
+      "title": "Related articles by tag overlap",
+      "body": "Readers who finish an article often need the next one. Add relatedArticles() to lib/kb.js that ranks other articles by shared tags and title similarity.\n\n**Acceptance criteria**\n- Returns up to three related articles\n- Never returns the article itself\n- Ties broken by most recently reviewed\n- Unit tests with a fixture set",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-051",
+      "title": "KB article page design",
+      "body": "The KB needs an article layout that feels like a real help centre. Design a page with breadcrumbs, a sticky table of contents, the article body and a feedback widget at the end.\n\n**Acceptance criteria**\n- Mockup in docs/design/ and implemented in the site\n- Table of contents collapses into a disclosure on phones\n- Meets WCAG AA contrast in light and dark mode\n- No horizontal scroll at 390px",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-052",
+      "title": "'Was this helpful?' feedback with export",
+      "body": "Help-centre teams need to know which articles fail readers. Add a yes/no feedback widget with an optional comment, stored locally in the demo and exportable as CSV.\n\n**Acceptance criteria**\n- Feedback is stored per article slug\n- Export button downloads CSV\n- Comment box has a character limit and plain-language validation\n- No personal data is collected",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-053",
+      "title": "Static build of the knowledge base",
+      "body": "The KB should work without a framework too. Add scripts/build-kb.mjs that turns kb/articles into static HTML pages with a client-side search index, using lib/markdown.js.\n\n**Acceptance criteria**\n- One HTML page per article plus an index page\n- Search runs fully client-side from a JSON index\n- Pages reuse the site design tokens\n- Build runs as part of scripts/verify.mjs",
+      "level": "advanced",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-054",
+      "title": "Knowledge base authoring guide",
+      "body": "New writers need one page that explains how to write a KB article here. Write docs/kb-authoring.md covering front matter fields, article types, voice, screenshots and review dates.\n\n**Acceptance criteria**\n- Covers every front matter field with an example\n- Explains task, concept and troubleshooting article types\n- Includes a checklist before submitting\n- Itself passes lib/lint.js",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-055",
+      "title": "Grounded answer bot for the KB",
+      "body": "Readers often prefer asking a question to browsing. Build an answer flow that retrieves the top articles, asks the provider to answer only from them with links, and says plainly when the KB has no answer.\n\n**Acceptance criteria**\n- Answers cite the article sections used, with links\n- Refuses to answer when retrieval confidence is low\n- Evaluation set includes unanswerable questions\n- Runs on the live demo with the mock provider",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-056",
+      "title": "Flag stale articles by review date",
+      "body": "Help content rots quietly. Make scripts/verify.mjs warn about articles whose `last_reviewed` date is older than a configurable number of days.\n\n**Acceptance criteria**\n- Threshold set in contentpath.config.json, default 180 days\n- Warnings list file, title and age\n- --strict turns warnings into failures\n- Tests use fixed dates, not the system clock",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-057",
+      "title": "Validate the last_reviewed field",
+      "body": "Some articles have missing or badly formatted review dates. Validate `last_reviewed` as an ISO date in lib/kb.js and report problems clearly.\n\n**Acceptance criteria**\n- Invalid or missing dates produce a named error\n- All sample articles have valid dates\n- Test covers good, bad and missing values\n- Error messages say how to fix the problem",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-058",
+      "title": "Compare two versions of an article",
+      "body": "When an article changes for a new product version, reviewers need to see what changed. Add a side-by-side and inline diff view between two versions of the same article.\n\n**Acceptance criteria**\n- Diff works at paragraph and word level\n- Unchanged sections can be collapsed\n- Changes are marked with text labels, not colour alone\n- Works on phones with the inline view",
+      "level": "advanced",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-059",
+      "title": "MDX components for KB articles",
+      "body": "Help articles need callouts, step lists and tabs. Add MDX support with Callout, Steps and Tabs components and keep plain Markdown articles working.\n\n**Acceptance criteria**\n- MDX articles compile in the Docusaurus example\n- Components are accessible and keyboard operable\n- Plain .md articles are unaffected\n- docs/kb-authoring.md shows each component",
+      "level": "advanced",
+      "track": "web",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-060",
+      "title": "Dark mode tokens for the KB theme",
+      "body": "The KB theme should match the site in both themes. Define re-picked dark mode tokens for article text, callouts and code, rather than inverting the light palette.\n\n**Acceptance criteria**\n- Tokens defined as CSS custom properties\n- Callout colours meet AA contrast in both modes\n- Follows prefers-color-scheme with a manual toggle\n- Screenshots of both modes in the PR",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "kb",
+      "status": "open"
+    },
+    {
+      "id": "CON-061",
+      "title": "Add ten wordy phrases to the style rules",
+      "body": "style/rules.json catches some wordy phrases. Add ten more common ones (for example 'in order to', 'at this point in time') with concise replacements.\n\n**Acceptance criteria**\n- Ten new entries with replacement suggestions\n- No duplicates of existing rules\n- A test sentence for each new rule\n- Lint demo shows the new hits on the sample text",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-062",
+      "title": "Expand inclusive language rules",
+      "body": "The linter should suggest inclusive alternatives for common terms. Add rules such as 'whitelist' to 'allowlist', 'sanity check' to 'quick check' and 'guys' to 'everyone', with a short reason for each.\n\n**Acceptance criteria**\n- At least eight new inclusive language rules\n- Each rule has a reason shown in the lint output\n- False positives checked against a sample corpus\n- Rules documented in docs/style-guide.md",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-063",
+      "title": "Terminology consistency rules",
+      "body": "Docs should spell product terms the same way every time. Add terminology rules for email (not e-mail), sign in versus login, and website (not web site).\n\n**Acceptance criteria**\n- Rules distinguish 'log in' (verb) from 'login' (noun) with examples\n- Each rule includes preferred and rejected forms\n- Tests cover each rule\n- Projects can add their own terms in a config file",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-064",
+      "title": "Rule ids and docs links in lint output",
+      "body": "Lint messages say what is wrong but not where to learn more. Give every rule a stable id and add a link to its section in docs/style-guide.md.\n\n**Acceptance criteria**\n- Every rule in style/rules.json has a unique id\n- Lint results include id and docs anchor\n- Demo shows the id next to each hit\n- verify.mjs checks ids are unique",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-065",
+      "title": "Skip code blocks and inline code when linting",
+      "body": "The linter flags words inside code samples, which is noise. Make lib/lint.js ignore fenced code blocks, inline code and URLs while keeping line and column numbers correct.\n\n**Acceptance criteria**\n- Fenced and indented code are skipped\n- Inline code and link targets are skipped\n- Reported positions still match the original text\n- Tests cover each case",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-066",
+      "title": "Inline disable comments for lint rules",
+      "body": "Sometimes a flagged phrase is correct. Support <!-- contentpath-disable rule-id --> and <!-- contentpath-enable rule-id --> comments, plus a disable-next-line form.\n\n**Acceptance criteria**\n- All three comment forms work\n- Unknown rule ids in comments produce a warning\n- Disables are scoped to the file\n- Documented in docs/style-guide.md",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-067",
+      "title": "Configurable rule severity",
+      "body": "Teams disagree about which rules matter. Read .contentpathrc.json to set each rule to off, warning or error, and let projects extend the default rule set.\n\n**Acceptance criteria**\n- Config is optional; defaults match today's behaviour\n- Severity shows in output and the demo\n- Unknown keys produce a helpful warning\n- Tests cover extending and overriding rules",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-068",
+      "title": "Lint CLI with editor-friendly output",
+      "body": "Writers want lint results in their editor's problem panel. Add `contentpath lint <files>` that prints file:line:col: severity rule-id message and exits non-zero on errors.\n\n**Acceptance criteria**\n- Accepts globs and multiple files\n- Output format matches the common file:line:col convention\n- --format json option for tooling\n- Exit codes documented and tested",
+      "level": "advanced",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-069",
+      "title": "Safe autofix with --fix",
+      "body": "Many hits have one obvious replacement. Add an autofix mode that applies only rules marked safe, and prints a summary of changes.\n\n**Acceptance criteria**\n- Rules declare fixable: true in style/rules.json\n- --fix rewrites files; --fix-dry-run prints a diff\n- Fixes never touch code blocks\n- Running --fix twice changes nothing the second time",
+      "level": "advanced",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-070",
+      "title": "Better passive voice detection",
+      "body": "The passive voice hint misses irregular verbs and flags adjectives like 'is tired'. Improve detection with an irregular participle list and a small exception list, measured on a labelled corpus.\n\n**Acceptance criteria**\n- Labelled corpus of at least 100 sentences in test/fixtures/\n- Precision and recall reported by a script\n- Both improve over the current baseline\n- No new dependencies",
+      "level": "advanced",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-071",
+      "title": "AI explanations for lint hits",
+      "body": "A rule id alone does not teach much. Add an optional Explain button that asks the provider why the hit matters in this sentence and suggests one rewrite the writer can accept.\n\n**Acceptance criteria**\n- Explanations are optional and off by default\n- Suggested rewrite is never applied without a click\n- Mock provider used in tests and the live demo\n- Falls back to the rule's static reason when no provider is set",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-072",
+      "title": "Brand voice score from approved samples",
+      "body": "Teams have a voice that rules cannot fully capture. Let a team supply approved sample paragraphs, build a profile (sentence length, formality, word choice, optional embeddings) and score new text against it.\n\n**Acceptance criteria**\n- Profile built from at least five samples\n- Score from 0 to 100 with the three biggest differences explained\n- Works without a provider using statistical features only\n- Samples used in tests are fictional",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-073",
+      "title": "Write the human-readable style guide",
+      "body": "style/rules.json is the machine version of our style guide. Write docs/style-guide.md as the human version, with one section per rule group and good/bad examples.\n\n**Acceptance criteria**\n- One section per rule group with anchors matching rule ids\n- Each rule has a before and after example\n- Explains when to break the rule\n- verify.mjs checks every rule id has a docs section",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-074",
+      "title": "Sentence case headings rule",
+      "body": "Our style guide uses sentence case headings. Add a rule that flags Title Case headings while allowing product names and acronyms.\n\n**Acceptance criteria**\n- Rule ignores words in a configurable proper-noun list\n- Acronyms of two or more capitals are allowed\n- Autofix suggestion is provided\n- Tests cover headings at every level",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-075",
+      "title": "Language server for the style linter",
+      "body": "Writers should see style hints while typing. Wrap lib/lint.js in a small Language Server Protocol server so any LSP-capable editor can show diagnostics and quick fixes.\n\n**Acceptance criteria**\n- Server publishes diagnostics on open and change\n- Quick fixes for fixable rules\n- Setup instructions for at least one editor\n- Integration test sends LSP messages over stdio",
+      "level": "advanced",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-076",
+      "title": "Test the syllable counter against a word list",
+      "body": "Readability scores depend on lib/readability.js counting syllables correctly. Add a fixture of 200 words with known syllable counts and report accuracy.\n\n**Acceptance criteria**\n- Fixture in test/fixtures/syllables.json\n- Test asserts at least 90 percent accuracy\n- Fix at least three common miscounts\n- Accuracy printed when the test runs",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-077",
+      "title": "Gunning Fog and SMOG scores",
+      "body": "Different teams trust different readability formulas. Add Gunning Fog and SMOG index to lib/readability.js and show them in the demo alongside Flesch scores.\n\n**Acceptance criteria**\n- Both formulas implemented with references in comments\n- Results checked against known reference texts\n- Demo explains each score in one plain sentence\n- Short texts show a note that scores are unreliable",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-078",
+      "title": "Paragraph-level readability heatmap",
+      "body": "A single score hides which paragraph is the problem. Shade each paragraph in the demo by its reading grade and let the writer jump to the hardest one.\n\n**Acceptance criteria**\n- Each paragraph gets a grade and a shade\n- Shading has a text label, not colour only\n- Jump to hardest paragraph button\n- Works in both light and dark mode",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-079",
+      "title": "Markdown-aware readability",
+      "body": "Scoring raw Markdown counts code, URLs and table cells as prose. Parse the document with lib/markdown.js and score only prose blocks, reporting what was excluded.\n\n**Acceptance criteria**\n- Code, tables, URLs and front matter are excluded\n- Headings counted separately from body text\n- Report lists excluded block counts\n- Scores on the sample docs change by a documented amount",
+      "level": "advanced",
+      "track": "web",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-080",
+      "title": "US and UK spelling variant rules",
+      "body": "Projects pick one spelling standard. Add a spelling option (us or uk) and rule sets for common variants like color/colour and organize/organise.\n\n**Acceptance criteria**\n- At least 25 variant pairs\n- Option set in .contentpathrc.json\n- Only the non-chosen variant is flagged\n- Demo includes a toggle",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "style",
+      "status": "open"
+    },
+    {
+      "id": "CON-081",
+      "title": "Ctrl/Cmd+Enter runs the active demo tool",
+      "body": "Power users expect a keyboard shortcut to run the tool. Add Ctrl+Enter (Cmd+Enter on macOS) to every demo tab.\n\n**Acceptance criteria**\n- Shortcut works in all text areas\n- Hint text shows the right key for the platform\n- Does not interfere with screen reader shortcuts\n- Tested manually in two browsers",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-082",
+      "title": "Empty state illustration for the Markdown preview",
+      "body": "When the Markdown editor is cleared, the preview shows only a small icon and a line of copy. Replace it with a proper SVG illustration that matches the manuscript hero, and tighten the line telling the writer what to do.\n\n**Acceptance criteria**\n- Inline SVG uses theme colours via currentColor\n- Copy says what to type, in one line\n- Illustration has an empty alt or aria-hidden\n- Looks right in light and dark mode",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-083",
+      "title": "Remember demo input between visits",
+      "body": "Writers lose their text when they reload the page. Save each demo tab's input to localStorage and add a Reset sample button that clears it.\n\n**Acceptance criteria**\n- Input restored on reload per tab\n- Reset restores the fictional sample\n- Works when storage is blocked, without errors\n- No data leaves the browser",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-084",
+      "title": "Tables in the Markdown renderer",
+      "body": "lib/markdown.js does not support GitHub-style tables yet. Add pipe tables with alignment, escaping cell content safely.\n\n**Acceptance criteria**\n- Header, alignment and body rows render\n- Pipes inside inline code do not split cells\n- Tables scroll horizontally inside their container on phones\n- Tests cover alignment and escaping",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-085",
+      "title": "Task lists and footnotes in the Markdown renderer",
+      "body": "Docs often use checklists and footnotes. Add - [ ] task list items and [^1] footnotes to lib/markdown.js.\n\n**Acceptance criteria**\n- Task list checkboxes render disabled and accessible\n- Footnotes link both ways\n- Output stays XSS-safe\n- Tests for each feature",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-086",
+      "title": "Fuzz test the Markdown renderer for XSS",
+      "body": "The live preview renders user input, so lib/markdown.js must never produce executable HTML. Add a fuzz test that throws generated and known-bad payloads at it and checks the output.\n\n**Acceptance criteria**\n- At least 1,000 generated inputs per run plus a known payload list\n- No script tags, event handlers or javascript: URLs in output\n- Runs as part of scripts/verify.mjs in under five seconds\n- Any bug found is fixed with a regression test",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-087",
+      "title": "Share demo state through the URL",
+      "body": "Writers want to send a colleague their exact demo setup. Encode the active tab and input into the URL hash, compressed, with a Copy link button.\n\n**Acceptance criteria**\n- Opening the link restores tab and input\n- Long inputs are compressed and capped with a friendly message\n- No data is sent to a server\n- Back button behaves sensibly",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-088",
+      "title": "Check built files in scripts/verify.mjs",
+      "body": "A broken build once shipped without the 404 page. Make scripts/verify.mjs build the site and check that index.html, 404.html, tasks.json and the favicon exist in dist.\n\n**Acceptance criteria**\n- verify.mjs runs the build first\n- Missing files fail with their names listed\n- Runs in under ten seconds\n- README explains how to run it",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-089",
+      "title": "Dry run and label checks in make-issues",
+      "body": "scripts/make-issues.mjs turns tasks.json into issues.json. Add a --check mode that validates labels against the allowed list and prints counts without writing.\n\n**Acceptance criteria**\n- --check exits non-zero on unknown labels\n- Prints counts by level and track\n- Titles always start with the task id\n- Tests cover a malformed task",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-090",
+      "title": "Local performance budget script",
+      "body": "Slow pages read as broken. Add scripts/perf-budget.mjs that measures total transfer size and the largest images in site/dist against budgets in a config file.\n\n**Acceptance criteria**\n- Budgets for total size, JS and images\n- Clear report of what is over budget\n- Runs locally, no external services\n- Documented in the README",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-091",
+      "title": "Next.js example app using the library",
+      "body": "The README lists Next.js in the stack. Add examples/nextjs that imports lib/ to render a KB article page and a lint endpoint using the App Router.\n\n**Acceptance criteria**\n- Example builds and runs locally from a clean clone\n- Uses lib/ through package imports, not copied code\n- Lint runs in a route handler\n- Setup steps in examples/nextjs/README.md",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-092",
+      "title": "Publish the library as an npm package",
+      "body": "Other projects want to use the linter and readability scorer. Package lib/ as an ES module with JSDoc-generated type declarations and a clear public API.\n\n**Acceptance criteria**\n- package.json exports map for each module\n- Type declarations generated from JSDoc\n- Changelog and semver policy documented\n- npm pack contents checked by verify.mjs",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-093",
+      "title": "Track counts on task board filters",
+      "body": "Contributors want to see how many tasks are in each track before clicking. Add count badges to the track tabs and level filter that update with other filters.\n\n**Acceptance criteria**\n- Counts update as filters change\n- Badges are readable in light and dark mode\n- Screen readers hear the count with the label\n- No layout shift when counts change",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-094",
+      "title": "Glossary of documentation terms",
+      "body": "Newcomers meet terms like ADR, runbook and front matter for the first time here. Write docs/glossary.md with short, plain definitions and link it from the README.\n\n**Acceptance criteria**\n- At least 20 terms in alphabetical order\n- Each definition under 40 words\n- Terms link to the template or doc where they are used\n- Passes lib/lint.js",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-095",
+      "title": "Lint large documents in a Web Worker",
+      "body": "Pasting a long document into the demo blocks the page while it lints. Move linting and readability into a Web Worker with progress updates.\n\n**Acceptance criteria**\n- UI stays responsive with a 50,000-word input\n- Progress shows as a bar, not a spinner\n- Falls back to main thread if workers are unavailable\n- Results match the main-thread version exactly",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-096",
+      "title": "Automated accessibility checks for the site",
+      "body": "We test accessibility by hand today. Add a local script that loads the built site in a headless browser and runs an automated accessibility audit on every section.\n\n**Acceptance criteria**\n- Script runs locally from scripts/\n- Fails on serious and critical violations\n- Checks both light and dark themes\n- Current violations are fixed in the same PR",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-097",
+      "title": "Provider playground page for AI features",
+      "body": "Contributors need a place to try AI features with different providers. Add a playground page that runs the mock provider by default and accepts a key for the current session only, never stored or sent anywhere except the chosen provider.\n\n**Acceptance criteria**\n- Key held in memory only and cleared on reload\n- Clear notice about where requests go\n- Each AI feature can be tried from the page\n- Works fully with the mock provider",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-098",
+      "title": "Slug collision tests for the table of contents",
+      "body": "Two headings with the same text produce the same anchor in lib/markdown.js. Add tests and fix the slugger to append -1, -2 for duplicates.\n\n**Acceptance criteria**\n- Duplicate headings get unique ids\n- Table of contents links match the ids\n- Non-ASCII headings produce stable slugs\n- Tests in test/markdown.test.mjs",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-099",
+      "title": "Open Graph images per section",
+      "body": "Links to the demo tabs all share one preview image. Generate an Open Graph image for each tool at build time using the site's typography and accent colour.\n\n**Acceptance criteria**\n- One image per demo tool, 1200 by 630\n- Generated by a build script, not by hand\n- Images optimised under 150 KB\n- Meta tags point to the right image per URL",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "CON-100",
+      "title": "KB version history from git",
+      "body": "Article versions should come from history, not hand-edited fields. Build a script that reads git log for kb/articles and produces a per-article history JSON used by the version diff view.\n\n**Acceptance criteria**\n- History lists commit date, short message and content hash\n- Works on shallow clones with a clear warning\n- Output is deterministic and cached\n- Tests use a temporary git repository",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "contentpath",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Documentation templates, a blog outline generator, a knowledge base framework and a style guide toolkit.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build:kb": "node kb/build.mjs",
+    "test": "node --test test/",
+    "issues": "node scripts/make-issues.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}

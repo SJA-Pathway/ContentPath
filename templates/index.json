@@ -1,0 +1,16 @@
+{
+  "templates": [
+    { "id": "readme", "name": "README", "file": "readme.md", "description": "The front page of a repository.",
+      "defaults": { "project_name": "Juniper Notes", "one_line_summary": "Meeting notes, decisions and follow-ups in one searchable place.", "problem": "Teams lose decisions in chat threads. Juniper Notes keeps them next to the meeting they came from.", "install_command": "npm install juniper-notes", "run_command": "npx juniper init", "owner": "The Juniper docs team (fictional)", "licence": "MIT" } },
+    { "id": "adr", "name": "ADR", "file": "adr.md", "description": "One architecture decision, recorded.",
+      "defaults": { "number": "012", "decision_title": "Store drafts as Markdown", "status": "Accepted", "date": "2026-11-30", "deciders": "Docs platform team", "context": "Editors lose formatting when drafts move between the web editor and the exporter, because each stores its own HTML.", "decision": "Store every draft as Markdown and render HTML only when a page is read." } },
+    { "id": "runbook", "name": "Runbook", "file": "runbook.md", "description": "Step-by-step fixes for on-call.",
+      "defaults": { "service_name": "Export queue", "incident_type": "backlog", "owning_team": "Platform", "severity": "SEV-3", "escalation_contact": "#platform-oncall", "symptoms": "The queue-depth alert fires when more than 500 export jobs are waiting for 10 minutes.", "dashboard_url": "https://status.example.com/export-queue", "first_step": "Restart the oldest stuck worker from the admin console." } },
+    { "id": "api-reference", "name": "API reference", "file": "api-reference.md", "description": "Document a single endpoint.",
+      "defaults": { "method": "GET", "path": "/v1/notes/{id}", "endpoint_summary": "Returns one note with its decisions and follow-ups.", "auth": "Send a bearer token in the Authorization header.", "host": "api.example.com", "example_response": "{ \"id\": \"note_42\", \"title\": \"Sprint review\", \"decisions\": 3 }", "rate_limit": "60 requests per minute per token." } },
+    { "id": "release-notes", "name": "Release notes", "file": "release-notes.md", "description": "What changed, for users.",
+      "defaults": { "product_name": "Juniper Notes", "version": "2.4", "release_date": "1 December 2026", "headline": "Search now finds decisions inside attachments.", "new_feature": "Pin a decision to the top of any note.", "improvement": "Exports finish about twice as fast for large workspaces.", "fix": "Dates in reminders now respect your time zone.", "support_contact": "help@example.com" } },
+    { "id": "blog-post", "name": "Blog post", "file": "blog-post.md", "description": "An outline an editor turns into a post.",
+      "defaults": { "title": "Writing runbooks people actually use", "author": "Juniper editorial team", "audience": "on-call engineers" } }
+  ]
+}
