@@ -13,16 +13,8 @@ Thanks for helping with ContentPath. This guide summarises the contribution flow
 You need Node.js 20 or newer. There are no dependencies to install.
 
 ```bash
-npm run build
+npm run build:kb
 npm test
-```
-
-Other useful commands:
-
-```bash
-npm run kb:validate
-npm run style:lint
-npm run generate:blog -- "Your topic"
 ```
 
 ## Make your change
